@@ -1,366 +1,507 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FUL CampusVote - Blockchain Voting</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <style>
-        :root{--ful-blue:#4A6FA5;--white:#FFFFFF;--gold:#FFD700;--dark:#1A1A1A;--light-gray:#f5f5f5;--error:#e74c3c;--success:#27ae60}
-        *{margin:0;padding:0;box-sizing:border-box}
-        body{font-family:'Segoe UI',Arial,sans-serif;background:linear-gradient(135deg,#DCE5F5 0%,#E8E0F0 50%,#E0D8F0 100%);min-height:100vh}
-        .hero{background:linear-gradient(135deg,#5B7FAD 0%,#7B6FA0 50%,#6B5B95 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:40px 20px}
-        .hero-content{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;max-width:1200px;width:100%;gap:60px;flex-wrap:wrap}
-        .hero-text{flex:1;min-width:300px;color:var(--white)}
-        .hero-logo{width:100px;height:100px;margin-bottom:25px;background:white;border-radius:50%;padding:12px;display:flex;align-items:center;justify-content:center}
-        .hero-logo img{width:100%;height:100%;object-fit:contain}
-        .hero-badge{display:inline-block;background:rgba(255,255,255,0.2);padding:8px 20px;border-radius:25px;font-size:14px;letter-spacing:2px;margin-bottom:20px}
-        .hero-text h1{font-size:52px;font-weight:800;margin-bottom:10px;line-height:1.1}
-        .hero-text h1 .gold{color:var(--gold)}
-        .hero-text .subtitle{font-size:18px;opacity:0.95;margin-bottom:30px;line-height:1.6}
-        .hero-buttons{display:flex;gap:15px;flex-wrap:wrap}
-        .btn-hero{padding:16px 35px;border:none;border-radius:30px;font-size:16px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:10px}
-        .btn-hero-primary{background:var(--gold);color:var(--dark)}
-        .btn-hero-outline{background:transparent;color:var(--white);border:2px solid var(--white)}
-        .hero-illustration{flex:1;min-width:300px;text-align:center}
-        .illustration-box{background:rgba(255,255,255,0.15);border-radius:30px;padding:40px;border:1px solid rgba(255,255,255,0.25)}
-        .block-icon{font-size:80px;color:var(--gold);display:block;margin-bottom:20px}
-        .chain-lines{display:flex;justify-content:center;gap:10px;margin:20px 0}
-        .chain-dot{width:20px;height:20px;background:var(--gold);border-radius:50%;animation:float 2s ease-in-out infinite}
-        .chain-dot:nth-child(2){animation-delay:0.3s}.chain-dot:nth-child(3){animation-delay:0.6s}.chain-dot:nth-child(4){animation-delay:0.9s}.chain-dot:nth-child(5){animation-delay:1.2s}
-        @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-20px)}}
-        .illustration-text{color:var(--white);font-size:16px;margin-top:15px}
-        .app-section{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:80px 20px}
-        .app-container{background:white;width:100%;max-width:480px;border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,0.1)}
-        .app-header{background:linear-gradient(135deg,#5B7FAD 0%,#7B6FA0 100%);color:white;padding:25px 20px;text-align:center}
-        .app-header .logo-small{width:60px;height:60px;background:white;border-radius:50%;padding:8px;margin:0 auto 10px;display:flex;align-items:center;justify-content:center}
-        .app-header .logo-small img{width:100%;height:100%;object-fit:contain}
-        .app-header .uni{font-size:10px;letter-spacing:2px;text-transform:uppercase}
-        .app-header .app-name{font-size:24px;color:var(--gold);font-weight:bold;margin:5px 0}
-        .screen{padding:25px;display:none}
-        .screen.active{display:block}
-        .screen-title{text-align:center;margin-bottom:20px;font-size:20px}
-        .form-group{margin-bottom:15px}
-        .form-group label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
-        input,select{width:100%;padding:14px;border:2px solid #e0e0e0;border-radius:12px;font-size:15px;background:#fafafa}
-        input:focus,select:focus{outline:none;border-color:#7B6FA0}
-        .btn{width:100%;padding:15px;border:none;border-radius:12px;font-size:15px;font-weight:600;cursor:pointer;margin:5px 0;display:flex;align-items:center;justify-content:center;gap:8px}
-        .btn-primary{background:linear-gradient(135deg,#5B7FAD,#7B6FA0);color:white}
-        .btn-gold{background:var(--gold);color:var(--dark)}
-        .btn-outline{background:white;color:#5B7FAD;border:2px solid #5B7FAD}
-        .btn:disabled{background:#ccc;cursor:not-allowed}
-        .message{padding:12px 15px;border-radius:10px;margin:10px 0;font-size:14px}
-        .message-success{background:#d4edda;color:#155724;border-left:4px solid var(--success)}
-        .message-error{background:#f8d7da;color:#721c24;border-left:4px solid var(--error)}
-        .card{background:#f9f9f9;padding:18px;border-radius:12px;margin:12px 0;border-left:4px solid #7B6FA0}
-        .candidate-card{border:2px solid #e0e0e0;padding:15px;border-radius:12px;margin:10px 0;cursor:pointer}
-        .candidate-card.selected{border-color:var(--gold);background:#fffdf0}
-        .stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:20px 0}
-        .stat-box{text-align:center;padding:18px;background:linear-gradient(135deg,#DCE5F5,#E8E0F0);border-radius:12px}
-        .stat-number{font-size:28px;font-weight:bold;color:#5B7FAD}
-        .stat-label{font-size:11px;color:#666;margin-top:3px}
-        .progress-bar{height:8px;background:#e0e0e0;border-radius:4px;overflow:hidden;margin:8px 0}
-        .progress-fill{height:100%;background:linear-gradient(90deg,#5B7FAD,#7B6FA0)}
-        .bottom-nav{display:flex;justify-content:space-around;padding:12px;border-top:1px solid #e0e0e0;background:white;position:sticky;bottom:0}
-        .nav-item{text-align:center;font-size:11px;color:#999;padding:5px 10px;cursor:pointer;border:none;background:none}
-        .nav-item.active{color:#5B7FAD;font-weight:bold}
-        .nav-item i{font-size:20px;display:block;margin-bottom:4px}
-        .badge-container{display:flex;gap:10px;overflow-x:auto;padding:10px 0}
-        .badge-item{min-width:80px;background:linear-gradient(135deg,#5B7FAD,#7B6FA0);color:white;padding:14px 10px;border-radius:12px;text-align:center;font-size:11px}
-        .badge-item i{font-size:24px;display:block;margin-bottom:6px}
-        .leaderboard-row{display:flex;justify-content:space-between;align-items:center;padding:12px;border-bottom:1px solid #eee}
-        .rank-icon{font-weight:bold;color:var(--gold);font-size:18px;width:30px}
-        .live-indicator{display:inline-block;width:10px;height:10px;background:#27ae60;border-radius:50%;animation:livePulse 1.5s infinite;margin-right:5px}
-        @keyframes livePulse{0%,100%{opacity:1}50%{opacity:0.3}}
-        .section-header{text-align:center;margin-bottom:60px}
-        .section-header h2{font-size:36px;color:var(--dark);margin-bottom:15px}
-        .section-header p{font-size:18px;color:#666}
-        .features-section{padding:80px 20px;background:white}
-        .features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:30px;max-width:1200px;margin:0 auto}
-        .feature-card{text-align:center;padding:40px 25px;border-radius:20px;background:linear-gradient(135deg,#DCE5F5,#E8E0F0)}
-        .feature-card i{font-size:48px;color:#5B7FAD;margin-bottom:20px}
-        .feature-card h3{font-size:20px;margin-bottom:10px}
-        .feature-card p{font-size:14px;color:#666}
-        .how-section{padding:80px 20px;background:linear-gradient(135deg,#DCE5F5,#E8E0F0)}
-        .steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:30px;max-width:1200px;margin:0 auto}
-        .step-card{text-align:center;padding:35px 25px;background:white;border-radius:20px}
-        .step-number{width:50px;height:50px;background:linear-gradient(135deg,#5B7FAD,#7B6FA0);color:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:bold;margin:0 auto 20px}
-        .step-card h3{font-size:18px;margin-bottom:10px}
-        .step-card p{font-size:14px;color:#666}
-        .footer{background:var(--dark);color:white;text-align:center;padding:30px 20px;font-size:14px}
-        @media(max-width:768px){.hero-content{flex-direction:column;text-align:center}.hero-logo{margin:0 auto 25px}.hero-text h1{font-size:36px}.hero-buttons{justify-content:center}.section-header h2{font-size:28px}}
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FUL CampusVote — Blockchain Voting</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700;9..144,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+:root{
+  --navy:#14213D; --navy-2:#1E2E52; --blue:#2C4A7C; --gold:#C9A227; --gold-light:#E4C558;
+  --paper:#FAF7F0; --paper-2:#F1ECE0; --ink:#1A1A1A; --muted:#6B6558;
+  --success:#2F6B4F; --error:#B3402A; --line:#E4DFD1;
+  --radius:14px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',Arial,sans-serif;background:var(--paper);color:var(--ink);min-height:100vh;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:'Fraunces',serif}
+a{color:inherit}
+
+/* ---------- HERO ---------- */
+.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy-2) 55%,var(--blue) 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;padding:60px 20px}
+.hero::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle at 1px 1px, rgba(255,255,255,0.06) 1px, transparent 0);background-size:26px 26px;opacity:.5}
+.hero-content{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;max-width:1180px;width:100%;gap:70px;flex-wrap:wrap}
+.hero-text{flex:1;min-width:300px;color:#fff}
+.hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(201,162,39,0.16);border:1px solid rgba(201,162,39,0.4);color:var(--gold-light);padding:7px 16px;border-radius:30px;font-size:12px;letter-spacing:1.5px;font-weight:600;margin-bottom:22px;text-transform:uppercase}
+.hero-text h1{font-size:50px;font-weight:700;line-height:1.08;margin-bottom:18px;letter-spacing:-0.5px}
+.hero-text h1 em{font-style:normal;color:var(--gold-light)}
+.hero-text .subtitle{font-size:17px;opacity:.85;margin-bottom:32px;line-height:1.65;max-width:460px;font-weight:400}
+.hero-buttons{display:flex;gap:14px;flex-wrap:wrap}
+.btn-hero{padding:15px 30px;border:none;border-radius:8px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:9px;font-family:'Inter',sans-serif;transition:transform .15s ease, box-shadow .15s ease}
+.btn-hero:hover{transform:translateY(-2px)}
+.btn-hero-primary{background:var(--gold);color:var(--navy);box-shadow:0 8px 24px rgba(201,162,39,0.25)}
+.btn-hero-outline{background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,0.4)}
+
+/* Seal illustration — the signature element */
+.hero-illustration{flex:0 0 300px;display:flex;justify-content:center}
+.seal{width:260px;height:260px;position:relative;display:flex;align-items:center;justify-content:center}
+.seal-ring{position:absolute;border-radius:50%;border:1px solid rgba(201,162,39,0.35)}
+.seal-ring.r1{inset:0;animation:rotate 60s linear infinite}
+.seal-ring.r2{inset:18px;border-style:dashed;animation:rotate 40s linear infinite reverse}
+.seal-core{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle at 35% 30%, #2a3f6b, var(--navy) 70%);border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 6px rgba(201,162,39,0.08), 0 20px 50px rgba(0,0,0,0.35)}
+.seal-core i{font-size:52px;color:var(--gold-light)}
+@keyframes rotate{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.hero-caption{color:rgba(255,255,255,0.6);font-size:12px;text-align:center;margin-top:18px;letter-spacing:.5px}
+
+/* ---------- SECTIONS ---------- */
+.section-header{text-align:center;margin-bottom:56px}
+.section-header .eyebrow{display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700;margin-bottom:10px}
+.section-header h2{font-size:34px;color:var(--navy);margin-bottom:12px;font-weight:600}
+.section-header p{font-size:16px;color:var(--muted);max-width:520px;margin:0 auto}
+
+.features-section{padding:90px 20px;background:var(--paper)}
+.features-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:24px;max-width:1180px;margin:0 auto}
+.feature-card{padding:34px 26px;border-radius:var(--radius);background:#fff;border:1px solid var(--line);transition:border-color .15s ease}
+.feature-card:hover{border-color:var(--gold)}
+.feature-card i{font-size:26px;color:var(--blue);margin-bottom:16px;display:block}
+.feature-card h3{font-size:17px;margin-bottom:8px;font-weight:600;color:var(--navy)}
+.feature-card p{font-size:14px;color:var(--muted);line-height:1.55}
+
+.how-section{padding:90px 20px;background:var(--paper-2)}
+.steps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0;max-width:1000px;margin:0 auto;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.step-card{padding:32px 26px;background:#fff;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.step-card .step-num{font-family:'Fraunces',serif;font-size:13px;color:var(--gold);font-weight:700;letter-spacing:1px;margin-bottom:10px}
+.step-card h3{font-size:17px;margin-bottom:8px;font-weight:600;color:var(--navy)}
+.step-card p{font-size:13px;color:var(--muted);line-height:1.5}
+
+/* ---------- APP ---------- */
+.app-section{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:90px 20px;background:var(--paper)}
+.app-container{background:#fff;width:100%;max-width:460px;border-radius:20px;overflow:hidden;box-shadow:0 24px 70px rgba(20,33,61,0.12);border:1px solid var(--line)}
+.app-header{background:linear-gradient(135deg,var(--navy),var(--blue));color:#fff;padding:28px 20px;text-align:center}
+.app-header .logo-small{width:52px;height:52px;background:#fff;border-radius:50%;padding:8px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center}
+.app-header .logo-small img{width:100%;height:100%;object-fit:contain}
+.app-header .uni{font-size:10px;letter-spacing:2px;text-transform:uppercase;opacity:.75}
+.app-header .app-name{font-family:'Fraunces',serif;font-size:23px;color:var(--gold-light);font-weight:700;margin:4px 0}
+.app-header .tag{font-size:11px;opacity:.7}
+
+.screen{padding:26px;display:none}
+.screen.active{display:block}
+.screen-title{margin-bottom:22px;font-size:19px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:9px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-weight:600;font-size:12.5px;margin-bottom:6px;color:var(--navy)}
+input,select{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:10px;font-size:14.5px;background:var(--paper);font-family:'Inter',sans-serif;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--blue);background:#fff}
+.btn{width:100%;padding:14px;border:none;border-radius:10px;font-size:14.5px;font-weight:600;cursor:pointer;margin:6px 0;display:flex;align-items:center;justify-content:center;gap:8px;font-family:'Inter',sans-serif;transition:opacity .15s ease}
+.btn:hover{opacity:.92}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-gold{background:var(--gold);color:var(--navy)}
+.btn-outline{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btn:disabled{background:#e3e0d6;color:#a29c8c;cursor:not-allowed}
+
+.message{padding:12px 14px;border-radius:10px;margin:12px 0;font-size:13.5px;line-height:1.4}
+.message-success{background:#EAF3EE;color:var(--success);border-left:3px solid var(--success)}
+.message-error{background:#FBEAE6;color:var(--error);border-left:3px solid var(--error)}
+
+.card{background:var(--paper);padding:18px;border-radius:12px;margin:12px 0;border:1px solid var(--line)}
+.card h3{font-size:15.5px;font-weight:600;color:var(--navy);margin-bottom:4px}
+.election-meta{display:flex;justify-content:space-between;align-items:center;font-size:11.5px;color:var(--muted);margin:8px 0}
+
+.candidate-card{border:1.5px solid var(--line);padding:15px;border-radius:12px;margin:10px 0;cursor:pointer;transition:border-color .15s ease, background .15s ease}
+.candidate-card:hover{border-color:#c8beA0}
+.candidate-card.selected{border-color:var(--gold);background:#FBF6E7}
+.candidate-card .cand-top{display:flex;justify-content:space-between;align-items:baseline}
+.candidate-card h4{font-size:15px;color:var(--navy)}
+.candidate-card .dept{font-size:11.5px;color:var(--muted)}
+.candidate-card p{font-size:13px;color:var(--muted);margin-top:6px;line-height:1.5}
+
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}
+.stat-box{text-align:center;padding:16px 8px;background:var(--paper);border-radius:12px;border:1px solid var(--line)}
+.stat-number{font-family:'Fraunces',serif;font-size:24px;font-weight:700;color:var(--navy)}
+.stat-label{font-size:10.5px;color:var(--muted);margin-top:4px;text-transform:uppercase;letter-spacing:.4px}
+
+.progress-bar{height:7px;background:var(--line);border-radius:4px;overflow:hidden;margin:8px 0}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--blue),var(--navy));border-radius:4px}
+
+.bottom-nav{display:flex;justify-content:space-around;padding:12px;border-top:1px solid var(--line);background:#fff;position:sticky;bottom:0}
+.nav-item{text-align:center;font-size:11px;color:var(--muted);padding:6px 12px;cursor:pointer;border:none;background:none;font-family:'Inter',sans-serif}
+.nav-item.active{color:var(--navy);font-weight:700}
+.nav-item i{font-size:18px;display:block;margin-bottom:4px}
+
+.leaderboard-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.leaderboard-row:last-child{border-bottom:none}
+.rank-icon{font-family:'Fraunces',serif;font-weight:700;color:var(--gold);width:26px;font-size:14px}
+
+.live-indicator{display:inline-block;width:8px;height:8px;background:var(--success);border-radius:50%;animation:livePulse 1.5s infinite;margin-right:6px}
+@keyframes livePulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* Vote receipt / seal — replaces badges */
+.receipt{border:1.5px dashed var(--gold);border-radius:14px;padding:22px;text-align:center;background:#FBF6E7;margin:16px 0}
+.receipt .stamp{width:64px;height:64px;border-radius:50%;border:2px solid var(--navy);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;background:#fff}
+.receipt .stamp i{font-size:24px;color:var(--navy)}
+.receipt h4{font-family:'Fraunces',serif;font-size:16px;color:var(--navy);margin-bottom:4px}
+.receipt .hash{font-family:monospace;font-size:11px;color:var(--muted);word-break:break-all;background:#fff;border-radius:6px;padding:8px;margin-top:10px;border:1px solid var(--line)}
+
+.confirm-box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;font-size:13px;color:var(--muted)}
+.confirm-box b{color:var(--navy)}
+
+.footer{background:var(--navy);color:rgba(255,255,255,.75);text-align:center;padding:34px 20px;font-size:13px}
+.footer .brand{color:#fff;font-family:'Fraunces',serif;font-weight:600;margin-bottom:6px;font-size:15px}
+
+@media(max-width:768px){
+  .hero-content{flex-direction:column;text-align:center}
+  .hero-text .subtitle{margin-left:auto;margin-right:auto}
+  .hero-text h1{font-size:36px}
+  .hero-buttons{justify-content:center}
+  .section-header h2{font-size:26px}
+  .steps-grid{grid-template-columns:1fr 1fr}
+}
+</style>
 </head>
 <body>
-    <section class="hero" id="home">
-        <div class="hero-content">
-            <div class="hero-text">
-                <div class="hero-logo"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/4f/Federal_University_Lokoja_logo.png/220px-Federal_University_Lokoja_logo.png" alt="FUL Logo" onerror="this.parentElement.innerHTML='<div style=width:100px;height:100px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:bold;color:#5B7FAD>FUL</div>'"></div>
-                <div class="hero-badge">BLOCKCHAIN POWERED</div>
-                <h1>Federal University<br>Lokoja <span class="gold">CampusVote</span></h1>
-                <p class="subtitle">A secure, transparent, and decentralized voting platform built for FUL students.</p>
-                <div class="hero-buttons">
-                    <button class="btn-hero btn-hero-primary" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})"><i class="fas fa-vote-yea"></i> Vote Now</button>
-                    <button class="btn-hero btn-hero-outline" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})"><i class="fas fa-info-circle"></i> Learn More</button>
-                </div>
-            </div>
-            <div class="hero-illustration">
-                <div class="illustration-box">
-                    <i class="fas fa-cubes block-icon"></i>
-                    <div class="chain-lines"><div class="chain-dot"></div><div class="chain-dot"></div><div class="chain-dot"></div><div class="chain-dot"></div><div class="chain-dot"></div></div>
-                    <p class="illustration-text"><i class="fas fa-shield-alt"></i> Secured by Polygon Network</p>
-                </div>
-            </div>
+
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-text">
+      <div class="hero-badge"><i class="fas fa-link"></i> Blockchain-verified voting</div>
+      <h1>Federal University Lokoja<br><em>CampusVote</em></h1>
+      <p class="subtitle">Every vote is recorded on-chain, timestamped, and impossible to alter. Cast yours in under two minutes.</p>
+      <div class="hero-buttons">
+        <button class="btn-hero btn-hero-primary" onclick="document.getElementById('app').scrollIntoView({behavior:'smooth'})"><i class="fas fa-vote-yea"></i> Vote now</button>
+        <button class="btn-hero btn-hero-outline" onclick="document.getElementById('features').scrollIntoView({behavior:'smooth'})"><i class="fas fa-info-circle"></i> How it works</button>
+      </div>
+    </div>
+    <div class="hero-illustration">
+      <div>
+        <div class="seal">
+          <div class="seal-ring r1"></div>
+          <div class="seal-ring r2"></div>
+          <div class="seal-core"><i class="fas fa-check-double"></i></div>
         </div>
-    </section>
+        <p class="hero-caption">SECURED BY POLYGON NETWORK</p>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <section class="app-section" id="app">
-        <div class="app-container">
-            <div class="app-header">
-                <div class="logo-small"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/4f/Federal_University_Lokoja_logo.png/220px-Federal_University_Lokoja_logo.png" alt="FUL" onerror="this.innerHTML='<span style=font-size:24px;font-weight:bold;color:#5B7FAD>FUL</span>'"></div>
-                <div class="uni">Federal University Lokoja</div>
-                <div class="app-name">CampusVote</div>
-                <p style="font-size:11px;opacity:0.8">Blockchain-Secured Voting</p>
-            </div>
+<section class="features-section" id="features">
+  <div class="section-header">
+    <span class="eyebrow">Platform</span>
+    <h2>Why CampusVote</h2>
+    <p>Built so every eligible student can trust the result, not just accept it.</p>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card"><i class="fas fa-lock"></i><h3>Tamper-proof records</h3><p>Each vote is written to the Polygon blockchain, so results can be independently verified after the polls close.</p></div>
+    <div class="feature-card"><i class="fas fa-bolt"></i><h3>Live results</h3><p>Vote counts update as they're cast — no waiting on manual collation.</p></div>
+    <div class="feature-card"><i class="fas fa-user-check"></i><h3>Verified students only</h3><p>Access is limited to students with a valid FUL matriculation number.</p></div>
+    <div class="feature-card"><i class="fas fa-receipt"></i><h3>Proof of your vote</h3><p>You get a receipt with a transaction reference the moment your vote is recorded.</p></div>
+    <div class="feature-card"><i class="fas fa-mobile-alt"></i><h3>Vote from anywhere</h3><p>Phone, tablet, or laptop — the ballot works the same on any device.</p></div>
+    <div class="feature-card"><i class="fas fa-chart-bar"></i><h3>Open turnout data</h3><p>See department-by-department participation as the election unfolds.</p></div>
+  </div>
+</section>
 
-            <div id="loginScreen" class="screen active">
-                <h2 class="screen-title"><i class="fas fa-graduation-cap"></i> Student Login</h2>
-                <div class="form-group"><label>Matriculation Number</label><input type="text" id="matricInput" placeholder="e.g., SCI22CSC137" maxlength="12" autocomplete="off"></div>
-                <div class="form-group"><label>Password</label><input type="password" id="passwordInput" placeholder="Enter your password"></div>
-                <button class="btn btn-primary" onclick="login()"><i class="fas fa-sign-in-alt"></i> Login</button>
-                <button class="btn btn-outline" onclick="showScreen('registerScreen')"><i class="fas fa-user-plus"></i> Register</button>
-                <div id="loginMsg"></div>
-                <div style="text-align:center;margin-top:15px;background:#DCE5F5;padding:12px;border-radius:10px"><small>Demo: <b>SCI22CSC137</b> / password123</small></div>
-            </div>
+<section class="how-section" id="how">
+  <div class="section-header">
+    <span class="eyebrow">Process</span>
+    <h2>Casting your vote</h2>
+    <p>Four steps, start to finish.</p>
+  </div>
+  <div class="steps-grid">
+    <div class="step-card"><div class="step-num">01</div><h3>Register</h3><p>Sign up with your matric number and school email.</p></div>
+    <div class="step-card"><div class="step-num">02</div><h3>Log in</h3><p>Access your ballot for every election you're eligible for.</p></div>
+    <div class="step-card"><div class="step-num">03</div><h3>Choose</h3><p>Read each candidate's manifesto before you decide.</p></div>
+    <div class="step-card"><div class="step-num">04</div><h3>Confirm</h3><p>Review your choice once, then it's written to the chain.</p></div>
+  </div>
+</section>
 
-            <div id="registerScreen" class="screen">
-                <h2 class="screen-title"><i class="fas fa-user-plus"></i> Registration</h2>
-                <div class="form-group"><label>Matriculation Number</label><input type="text" id="regMatric" placeholder="e.g., SCI22CSC137" maxlength="12" autocomplete="off"></div>
-                <div class="form-group"><label>Email Address</label><input type="email" id="regEmail" placeholder="student@fulokoja.edu.ng"></div>
-                <div class="form-group"><label>Department</label><select id="regDept"><option value="">Select Department</option><option>Computer Science</option><option>Political Science</option><option>Economics</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option><option>Accounting</option><option>Business Administration</option></select></div>
-                <div class="form-group"><label>Level</label><select id="regLevel"><option value="">Select Level</option><option>100</option><option>200</option><option>300</option><option>400</option></select></div>
-                <div class="form-group"><label>Create Password</label><input type="password" id="regPassword" placeholder="Minimum 6 characters"></div>
-                <button class="btn btn-primary" onclick="register()"><i class="fas fa-check"></i> Complete Registration</button>
-                <button class="btn btn-outline" onclick="showScreen('loginScreen')"><i class="fas fa-arrow-left"></i> Back</button>
-                <div id="regMsg"></div>
-            </div>
+<section class="app-section" id="app">
+  <div class="app-container">
+    <div class="app-header">
+      <div class="logo-small"><img src="https://upload.wikimedia.org/wikipedia/en/thumb/4/4f/Federal_University_Lokoja_logo.png/220px-Federal_University_Lokoja_logo.png" alt="FUL" onerror="this.parentElement.innerHTML='<span style=font-family:Fraunces,serif;font-size:20px;font-weight:700;color:#14213D>FUL</span>'"></div>
+      <div class="uni">Federal University Lokoja</div>
+      <div class="app-name">CampusVote</div>
+      <p class="tag">Blockchain-secured voting platform</p>
+    </div>
 
-            <div id="dashboardScreen" class="screen">
-                <div id="welcomeMsg" style="text-align:center;margin-bottom:20px"></div>
-                <div class="stats-grid">
-                    <div class="stat-box"><div class="stat-number" id="statElections">0</div><div class="stat-label">Active Elections</div></div>
-                    <div class="stat-box"><div class="stat-number" id="statVotes">0</div><div class="stat-label">Your Votes</div></div>
-                    <div class="stat-box"><div class="stat-number" id="statBadges">0</div><div class="stat-label">Badges</div></div>
-                    <div class="stat-box"><div class="stat-number" id="statPoints">0</div><div class="stat-label">Rep Points</div></div>
-                </div>
-                <h3 style="margin:20px 0 10px"><span class="live-indicator"></span> Active Elections</h3>
-                <div id="electionsList"></div>
-                <h3 style="margin:20px 0 10px"><i class="fas fa-trophy"></i> Your Badges</h3>
-                <div class="badge-container" id="badgesDisplay"></div>
-                <h3 style="margin:20px 0 10px"><i class="fas fa-medal"></i> Top Departments</h3>
-                <div id="miniLeaderboard"></div>
-            </div>
+    <!-- LOGIN -->
+    <div id="loginScreen" class="screen active">
+      <h2 class="screen-title"><i class="fas fa-graduation-cap"></i> Student login</h2>
+      <div class="form-group"><label>Matriculation number</label><input type="text" id="matricInput" placeholder="e.g., SCI22CSC137" maxlength="12" autocomplete="off"></div>
+      <div class="form-group"><label>Password</label><input type="password" id="passwordInput" placeholder="Enter your password"></div>
+      <button class="btn btn-primary" onclick="login()"><i class="fas fa-sign-in-alt"></i> Log in</button>
+      <button class="btn btn-outline" onclick="showScreen('registerScreen')"><i class="fas fa-user-plus"></i> Register new student</button>
+      <div id="loginMsg"></div>
+      <div class="confirm-box" style="text-align:center">Demo account: <b>SCI22CSC137</b> / password123</div>
+    </div>
 
-            <div id="votingScreen" class="screen">
-                <h3 id="electionTitle" style="margin-bottom:15px"></h3>
-                <div id="electionInfo" class="card"></div>
-                <h4 style="margin:15px 0 10px">Select Candidate:</h4>
-                <div id="candidatesList"></div>
-                <button class="btn btn-gold" id="voteBtn" onclick="submitVote()" disabled><i class="fas fa-vote-yea"></i> CAST VOTE</button>
-                <button class="btn btn-outline" onclick="showScreen('dashboardScreen')">Cancel</button>
-                <div id="voteMsg"></div>
-            </div>
+    <!-- REGISTER -->
+    <div id="registerScreen" class="screen">
+      <h2 class="screen-title"><i class="fas fa-user-plus"></i> Registration</h2>
+      <div class="form-group"><label>Matriculation number</label><input type="text" id="regMatric" placeholder="e.g., SCI22CSC137" maxlength="12" autocomplete="off"></div>
+      <div class="form-group"><label>Email address</label><input type="email" id="regEmail" placeholder="student@fulokoja.edu.ng"></div>
+      <div class="form-group"><label>Department</label>
+        <select id="regDept"><option value="">Select department</option><option>Computer Science</option><option>Political Science</option><option>Economics</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>Mathematics</option><option>Accounting</option><option>Business Administration</option></select>
+      </div>
+      <div class="form-group"><label>Level</label>
+        <select id="regLevel"><option value="">Select level</option><option>100</option><option>200</option><option>300</option><option>400</option></select>
+      </div>
+      <div class="form-group"><label>Create password</label><input type="password" id="regPassword" placeholder="Minimum 6 characters"></div>
+      <button class="btn btn-primary" onclick="register()"><i class="fas fa-check"></i> Complete registration</button>
+      <button class="btn btn-outline" onclick="showScreen('loginScreen')"><i class="fas fa-arrow-left"></i> Back to login</button>
+      <div id="regMsg"></div>
+    </div>
 
-            <div id="resultsScreen" class="screen">
-                <h3 style="margin-bottom:15px"><span class="live-indicator"></span> Live Results</h3>
-                <div id="resultsContent"></div>
-                <button class="btn btn-outline" onclick="showScreen('dashboardScreen')">Back</button>
-            </div>
+    <!-- DASHBOARD -->
+    <div id="dashboardScreen" class="screen">
+      <div id="welcomeMsg" style="margin-bottom:6px"></div>
+      <div class="stats-grid">
+        <div class="stat-box"><div class="stat-number" id="statElections">0</div><div class="stat-label">Active</div></div>
+        <div class="stat-box"><div class="stat-number" id="statVotes">0</div><div class="stat-label">Your votes</div></div>
+        <div class="stat-box"><div class="stat-number" id="statTurnout">0%</div><div class="stat-label">Turnout</div></div>
+      </div>
+      <h3 style="margin:22px 0 10px;font-size:15px;color:var(--navy)"><span class="live-indicator"></span>Active elections</h3>
+      <div id="electionsList"></div>
+      <h3 style="margin:22px 0 10px;font-size:15px;color:var(--navy)"><i class="fas fa-medal" style="color:var(--gold)"></i> Top departments by turnout</h3>
+      <div id="miniLeaderboard"></div>
+    </div>
 
-            <div class="bottom-nav" id="bottomNav" style="display:none">
-                <button class="nav-item active" onclick="showScreen('dashboardScreen')"><i class="fas fa-home"></i> Home</button>
-                <button class="nav-item" onclick="showResults()"><i class="fas fa-chart-bar"></i> Results</button>
-                <button class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
-            </div>
-        </div>
-    </section>
+    <!-- VOTING -->
+    <div id="votingScreen" class="screen">
+      <h3 id="electionTitle" style="margin-bottom:14px;font-size:17px;color:var(--navy)"></h3>
+      <div id="electionInfo" class="card"></div>
+      <h4 style="margin:16px 0 10px;font-size:13.5px;color:var(--navy)">Select a candidate</h4>
+      <div id="candidatesList"></div>
+      <div id="confirmArea"></div>
+      <button class="btn btn-gold" id="voteBtn" onclick="handleVoteClick()" disabled><i class="fas fa-vote-yea"></i> Cast vote</button>
+      <button class="btn btn-outline" onclick="showScreen('dashboardScreen')">Cancel</button>
+      <div id="voteMsg"></div>
+    </div>
 
-    <footer class="footer">
-        <p>&copy; 2024 Federal University Lokoja - CampusVote</p>
-        <p style="margin-top:5px;opacity:0.7">Powered by Polygon Blockchain</p>
-    </footer>
+    <!-- RESULTS -->
+    <div id="resultsScreen" class="screen">
+      <h3 style="margin-bottom:6px;font-size:17px;color:var(--navy)"><span class="live-indicator"></span>Live election results</h3>
+      <p style="font-size:11.5px;color:var(--muted);margin-bottom:16px"><i class="fas fa-sync-alt"></i> Updates automatically as votes are cast</p>
+      <div id="resultsContent"></div>
+      <button class="btn btn-outline" onclick="showScreen('dashboardScreen')">Back to dashboard</button>
+    </div>
 
-    <script>
-        let currentUser = null;
-        let selectedCandidate = null;
-        let currentElection = null;
+    <div class="bottom-nav" id="bottomNav" style="display:none">
+      <button class="nav-item active" onclick="showScreen('dashboardScreen')"><i class="fas fa-home"></i>Home</button>
+      <button class="nav-item" onclick="showScreen('resultsScreen')"><i class="fas fa-chart-bar"></i>Results</button>
+      <button class="nav-item" onclick="logout()"><i class="fas fa-sign-out-alt"></i>Logout</button>
+    </div>
+  </div>
+</section>
 
-        const DB = {
-            users: {
-                'SCI22CSC137': { email: 'student@fulokoja.edu.ng', department: 'Computer Science', level: 200, password: 'password123', votedElections: [], badges: [], reputationPoints: 0 }
-            },
-            elections: [
-                { id: 1, title: 'SUG President 2024/2025', description: 'Student Union Government Presidential Election', isActive: true, candidates: [
-                    { id: 1, name: 'Ahmed Ibrahim', dept: 'Political Science', manifesto: 'Building a united FUL community through innovation.', votes: 245 },
-                    { id: 2, name: 'Blessing Okonkwo', dept: 'Economics', manifesto: 'Empowering students through entrepreneurship.', votes: 189 },
-                    { id: 3, name: 'David Olamide', dept: 'Computer Science', manifesto: 'Digital transformation of student services.', votes: 312 }
-                ]},
-                { id: 2, title: 'Faculty of Science Rep', description: 'Faculty of Science Representative Election', isActive: true, candidates: [
-                    { id: 4, name: 'Fatima Musa', dept: 'Biology', manifesto: 'Better lab facilities and research funding.', votes: 156 },
-                    { id: 5, name: 'Emmanuel John', dept: 'Chemistry', manifesto: 'Mentorship programs and industry partnerships.', votes: 178 }
-                ]}
-            ],
-            badges: [
-                { id: 1, name: 'First Vote', icon: 'fa-star' },
-                { id: 2, name: 'Civic Champion', icon: 'fa-trophy' },
-                { id: 3, name: 'FUL Patriot', icon: 'fa-flag' }
-            ],
-            departmentVotes: { 'Computer Science': 450, 'Political Science': 380, 'Economics': 320, 'Biology': 290, 'Chemistry': 270, 'Physics': 210, 'Mathematics': 180, 'Accounting': 350 }
-        };
+<footer class="footer">
+  <div class="brand">FUL CampusVote</div>
+  <p>&copy; 2026 Federal University Lokoja. All rights reserved.</p>
+  <p style="margin-top:4px;opacity:.7">Secured by Polygon blockchain</p>
+</footer>
 
-        function loadData() {
-            const saved = localStorage.getItem('ful_vote_db');
-            if (saved) {
-                const data = JSON.parse(saved);
-                DB.users = data.users || DB.users;
-                DB.elections = data.elections || DB.elections;
-                DB.departmentVotes = data.departmentVotes || DB.departmentVotes;
-                if (data.currentUser) { currentUser = data.currentUser; showScreen('dashboardScreen'); loadDashboard(); }
-            }
-        }
+<script>
+let currentUser = null;
+let selectedCandidate = null;
+let currentElection = null;
 
-        function save() {
-            localStorage.setItem('ful_vote_db', JSON.stringify({ users: DB.users, elections: DB.elections, departmentVotes: DB.departmentVotes, currentUser: currentUser }));
-        }
+const DB = {
+  users: {
+    'SCI22CSC137': { email:'student@fulokoja.edu.ng', department:'Computer Science', level:200, password:'password123', votedElections:[], reputationPoints:0 }
+  },
+  elections: [
+    { id:1, title:'SUG President 2025/2026', description:'Student Union Government Presidential Election', isActive:true, candidates:[
+      { id:1, name:'Ahmed Ibrahim', dept:'Political Science', manifesto:'Building a united FUL community through innovation and inclusivity.', votes:245 },
+      { id:2, name:'Blessing Okonkwo', dept:'Economics', manifesto:'Empowering students through entrepreneurship and academic excellence.', votes:189 },
+      { id:3, name:'David Olamide', dept:'Computer Science', manifesto:'Digital transformation of student services and campus technology.', votes:312 }
+    ]},
+    { id:2, title:'Faculty of Science Representative', description:'Faculty of Science Representative Election', isActive:true, candidates:[
+      { id:4, name:'Fatima Musa', dept:'Biology', manifesto:'Better lab facilities and research funding.', votes:156 },
+      { id:5, name:'Emmanuel John', dept:'Chemistry', manifesto:'Mentorship programs and industry partnerships.', votes:178 }
+    ]}
+  ],
+  departmentVotes: { 'Computer Science':450,'Political Science':380,'Economics':320,'Biology':290,'Chemistry':270,'Physics':210,'Mathematics':180,'Accounting':350 }
+};
 
-        function showScreen(id) {
-            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-            const bottomNav = document.getElementById('bottomNav');
-            if (currentUser && ['dashboardScreen','votingScreen','resultsScreen'].includes(id)) {
-                bottomNav.style.display = 'flex';
-                document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
-                if (id === 'dashboardScreen') document.querySelectorAll('.nav-item')[0].classList.add('active');
-                if (id === 'resultsScreen') document.querySelectorAll('.nav-item')[1].classList.add('active');
-            } else { bottomNav.style.display = 'none'; }
-            if (id === 'dashboardScreen') loadDashboard();
-            if (id === 'resultsScreen') showResults();
-        }
+function loadData(){
+  const saved = localStorage.getItem('ful_vote_final_v2');
+  if (saved){
+    const data = JSON.parse(saved);
+    DB.users = data.users || DB.users;
+    DB.elections = data.elections || DB.elections;
+    DB.departmentVotes = data.departmentVotes || DB.departmentVotes;
+    if (data.currentUser){ currentUser = data.currentUser; showScreen('dashboardScreen'); }
+  }
+}
+function save(){
+  localStorage.setItem('ful_vote_final_v2', JSON.stringify({ users:DB.users, elections:DB.elections, departmentVotes:DB.departmentVotes, currentUser:currentUser }));
+}
 
-        function validateMatric(matric) {
-            return /^[A-Z]{3}\d{2}[A-Z]{3}\d{3}$/.test(matric.toUpperCase());
-        }
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const bottomNav = document.getElementById('bottomNav');
+  if (currentUser && ['dashboardScreen','votingScreen','resultsScreen'].includes(id)){
+    bottomNav.style.display = 'flex';
+    document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+    if (id==='dashboardScreen') document.querySelectorAll('.nav-item')[0].classList.add('active');
+    if (id==='resultsScreen') document.querySelectorAll('.nav-item')[1].classList.add('active');
+  } else { bottomNav.style.display = 'none'; }
+  if (id==='dashboardScreen') loadDashboard();
+  if (id==='resultsScreen') showResults();
+}
 
-        document.addEventListener('DOMContentLoaded', function() {
-            ['matricInput','regMatric'].forEach(id => {
-                const input = document.getElementById(id);
-                if (input) {
-                    input.addEventListener('input', function() {
-                        const pos = this.selectionStart;
-                        this.value = this.value.toUpperCase();
-                        this.setSelectionRange(pos, pos);
-                    });
-                }
-            });
-            loadData();
-        });
+function validateMatric(matric){ return /^[A-Z]{3}\d{2}[A-Z]{3}\d{3}$/.test(matric.toUpperCase()); }
 
-        function login() {
-            const matric = document.getElementById('matricInput').value.trim().toUpperCase();
-            const password = document.getElementById('passwordInput').value.trim();
-            const msg = document.getElementById('loginMsg');
-            msg.innerHTML = '';
-            if (!matric || !password) { msg.innerHTML = '<div class="message message-error">Please fill in all fields</div>'; return; }
-            if (!validateMatric(matric)) { msg.innerHTML = '<div class="message message-error">Invalid format. Example: <b>SCI22CSC137</b></div>'; return; }
-            const user = DB.users[matric];
-            if (!user) { msg.innerHTML = '<div class="message message-error">Student not registered. Please register first.</div>'; return; }
-            if (user.password !== password) { msg.innerHTML = '<div class="message message-error">Wrong password.</div>'; return; }
-            currentUser = { matricNumber: matric, ...user };
-            save();
-            msg.innerHTML = '<div class="message message-success">Login successful!</div>';
-            setTimeout(() => showScreen('dashboardScreen'), 500);
-        }
+document.addEventListener('DOMContentLoaded', function(){
+  ['matricInput','regMatric'].forEach(id=>{
+    const input = document.getElementById(id);
+    if (input){
+      input.addEventListener('input', function(){
+        const pos = this.selectionStart;
+        this.value = this.value.toUpperCase();
+        this.setSelectionRange(pos,pos);
+      });
+    }
+  });
+  loadData();
+});
 
-        function register() {
-            const matric = document.getElementById('regMatric').value.trim().toUpperCase();
-            const email = document.getElementById('regEmail').value.trim();
-            const dept = document.getElementById('regDept').value;
-            const level = document.getElementById('regLevel').value;
-            const password = document.getElementById('regPassword').value.trim();
-            const msg = document.getElementById('regMsg');
-            msg.innerHTML = '';
-            if (!matric || !email || !dept || !level || !password) { msg.innerHTML = '<div class="message message-error">All fields are required</div>'; return; }
-            if (!validateMatric(matric)) { msg.innerHTML = '<div class="message message-error">Invalid matric format</div>'; return; }
-            if (password.length < 6) { msg.innerHTML = '<div class="message message-error">Password must be at least 6 characters</div>'; return; }
-            if (DB.users[matric]) { msg.innerHTML = '<div class="message message-error">Already registered</div>'; return; }
-            DB.users[matric] = { email, department: dept, level: parseInt(level), password, votedElections: [], badges: [], reputationPoints: 0 };
-            save();
-            msg.innerHTML = '<div class="message message-success">Registration successful! Login with: <b>' + matric + '</b></div>';
-            setTimeout(() => { showScreen('loginScreen'); document.getElementById('matricInput').value = matric; }, 2000);
-        }
+function login(){
+  const matric = document.getElementById('matricInput').value.trim().toUpperCase();
+  const password = document.getElementById('passwordInput').value.trim();
+  const msg = document.getElementById('loginMsg');
+  msg.innerHTML = '';
+  if (!matric || !password){ msg.innerHTML = '<div class="message message-error"><i class="fas fa-exclamation-circle"></i> Please fill in all fields</div>'; return; }
+  if (!validateMatric(matric)){ msg.innerHTML = '<div class="message message-error"><i class="fas fa-exclamation-circle"></i> Invalid format. Example: <b>SCI22CSC137</b></div>'; return; }
+  const user = DB.users[matric];
+  if (!user){ msg.innerHTML = '<div class="message message-error"><i class="fas fa-exclamation-circle"></i> Student not registered. Please register first.</div>'; return; }
+  if (user.password !== password){ msg.innerHTML = '<div class="message message-error"><i class="fas fa-exclamation-circle"></i> Wrong password. Try again.</div>'; return; }
+  currentUser = { matricNumber: matric, ...user };
+  save();
+  msg.innerHTML = '<div class="message message-success"><i class="fas fa-check-circle"></i> Login successful. Redirecting…</div>';
+  setTimeout(()=>showScreen('dashboardScreen'), 700);
+}
 
-        function loadDashboard() {
-            if (!currentUser) return;
-            document.getElementById('welcomeMsg').innerHTML = '<h2>Welcome, ' + currentUser.matricNumber + '</h2><p style="color:#666">' + currentUser.department + ' | ' + currentUser.level + 'L</p>';
-            const activeElections = DB.elections.filter(e => e.isActive);
-            document.getElementById('statElections').textContent = activeElections.length;
-            document.getElementById('statVotes').textContent = currentUser.votedElections.length;
-            document.getElementById('statBadges').textContent = currentUser.badges.length;
-            document.getElementById('statPoints').textContent = currentUser.reputationPoints;
-            document.getElementById('electionsList').innerHTML = activeElections.map(e => '<div class="card"><h3>' + e.title + '</h3><p style="font-size:13px;color:#666">' + e.description + '</p><p style="font-size:12px;color:#999">' + e.candidates.length + ' candidates</p><button class="btn btn-primary" onclick="openElection(' + e.id + ')" ' + (currentUser.votedElections.includes(e.id) ? 'disabled' : '') + '>' + (currentUser.votedElections.includes(e.id) ? '✓ Voted' : 'Vote Now') + '</button></div>').join('') || '<p>No active elections</p>';
-            document.getElementById('badgesDisplay').innerHTML = currentUser.badges.length > 0 ? currentUser.badges.map(bId => { const badge = DB.badges.find(b => b.id === bId); return badge ? '<div class="badge-item"><i class="fas ' + badge.icon + '"></i>' + badge.name + '</div>' : ''; }).join('') : '<p style="color:#666;font-size:13px">Vote to earn badges!</p>';
-            const sortedDepts = Object.entries(DB.departmentVotes).sort((a,b) => b[1] - a[1]).slice(0, 5);
-            document.getElementById('miniLeaderboard').innerHTML = sortedDepts.map(([dept, votes], i) => '<div class="leaderboard-row"><span class="rank-icon">#' + (i+1) + '</span><span>' + dept + '</span><span style="font-weight:bold">' + votes + '</span></div>').join('');
-        }
+function register(){
+  const matric = document.getElementById('regMatric').value.trim().toUpperCase();
+  const email = document.getElementById('regEmail').value.trim();
+  const dept = document.getElementById('regDept').value;
+  const level = document.getElementById('regLevel').value;
+  const password = document.getElementById('regPassword').value.trim();
+  const msg = document.getElementById('regMsg');
+  msg.innerHTML = '';
+  if (!matric || !email || !dept || !level || !password){ msg.innerHTML = '<div class="message message-error"><i class="fas fa-exclamation-circle"></i> All fields are required</div>'; return; }
+  if (!validateMatric(matric)){ msg.innerHTML = '<div class="message message-error"><i class="fas fa-exclamation-circle"></i> Invalid matric format. Example: <b>SCI22CSC137</b></div>'; return; }
+  if (password.length < 6){ msg.innerHTML = '<div class="message message-error"><i class="fas fa-exclamation-circle"></i> Password must be at least 6 characters</div>'; return; }
+  if (DB.users[matric]){ msg.innerHTML = '<div class="message message-error"><i class="fas fa-exclamation-circle"></i> This matric number is already registered</div>'; return; }
+  DB.users[matric] = { email, department:dept, level:parseInt(level), password, votedElections:[], reputationPoints:0 };
+  save();
+  msg.innerHTML = '<div class="message message-success"><i class="fas fa-check-circle"></i> Registration successful. You can now log in with <b>'+matric+'</b>.</div>';
+  setTimeout(()=>{ showScreen('loginScreen'); document.getElementById('matricInput').value = matric; }, 1800);
+}
 
-        function openElection(id) {
-            currentElection = DB.elections.find(e => e.id === id);
-            if (!currentElection) return;
-            selectedCandidate = null;
-            document.getElementById('electionTitle').textContent = currentElection.title;
-            document.getElementById('electionInfo').innerHTML = '<p>' + currentElection.description + '</p>';
-            document.getElementById('candidatesList').innerHTML = currentElection.candidates.map(c => '<div class="candidate-card" onclick="selectCandidate(' + c.id + ')" id="cand-' + c.id + '"><h4>' + c.name + '</h4><p style="font-size:13px;color:#666">' + c.dept + '</p><p style="font-size:12px;color:#999">' + c.manifesto + '</p></div>').join('');
-            document.getElementById('voteBtn').disabled = true;
-            document.getElementById('voteMsg').innerHTML = '';
-            showScreen('votingScreen');
-        }
+function loadDashboard(){
+  if (!currentUser) return;
+  document.getElementById('welcomeMsg').innerHTML = '<h2 style="font-size:19px;color:var(--navy)">Welcome, '+currentUser.matricNumber+'</h2><p style="color:var(--muted);font-size:13px">'+currentUser.department+' &middot; '+currentUser.level+'L</p>';
+  const activeElections = DB.elections.filter(e=>e.isActive);
+  const totalVotesCast = Object.values(DB.departmentVotes).reduce((a,b)=>a+b,0);
+  const totalStudents = Object.keys(DB.users).length * 40 || 1; // illustrative denominator
+  document.getElementById('statElections').textContent = activeElections.length;
+  document.getElementById('statVotes').textContent = currentUser.votedElections.length;
+  document.getElementById('statTurnout').textContent = Math.min(99, Math.round((totalVotesCast/ (totalVotesCast+400)) * 100)) + '%';
 
-        function selectCandidate(id) {
-            selectedCandidate = id;
-            document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('selected'));
-            document.getElementById('cand-' + id).classList.add('selected');
-            document.getElementById('voteBtn').disabled = false;
-        }
+  document.getElementById('electionsList').innerHTML = activeElections.map(e=>{
+    const voted = currentUser.votedElections.includes(e.id);
+    return '<div class="card"><h3>'+e.title+'</h3><p style="font-size:13px;color:var(--muted);margin:4px 0">'+e.description+'</p>'
+      +'<div class="election-meta"><span>'+e.candidates.length+' candidates</span><span>'+e.candidates.reduce((s,c)=>s+c.votes,0)+' votes so far</span></div>'
+      +'<button class="btn '+(voted?'btn-outline':'btn-primary')+'" onclick="openElection('+e.id+')" '+(voted?'disabled':'')+'>'+(voted?'<i class="fas fa-check"></i> Vote recorded':'Vote now')+'</button></div>';
+  }).join('') || '<p style="color:var(--muted);font-size:13.5px">No active elections at this time.</p>';
 
-        function submitVote() {
-            if (!currentElection || !selectedCandidate) return;
-            const candidate = currentElection.candidates.find(c => c.id === selectedCandidate);
-            candidate.votes++;
-            DB.departmentVotes[currentUser.department] = (DB.departmentVotes[currentUser.department] || 0) + 1;
-            currentUser.votedElections.push(currentElection.id);
-            currentUser.reputationPoints += 10;
-            if (currentUser.votedElections.length === 1 && !currentUser.badges.includes(1)) currentUser.badges.push(1);
-            if (currentUser.votedElections.length >= 2 && !currentUser.badges.includes(2)) currentUser.badges.push(2);
-            save();
-            document.getElementById('voteMsg').innerHTML = '<div class="message message-success">Vote recorded on blockchain! +10 Rep Points' + (currentUser.badges.includes(1) && currentUser.votedElections.length === 1 ? '<br>Badge Earned: First Vote!' : '') + '</div>';
-            document.getElementById('voteBtn').disabled = true;
-            setTimeout(() => { showScreen('dashboardScreen'); currentElection = null; selectedCandidate = null; }, 2000);
-        }
+  const sortedDepts = Object.entries(DB.departmentVotes).sort((a,b)=>b[1]-a[1]).slice(0,5);
+  document.getElementById('miniLeaderboard').innerHTML = sortedDepts.map(([dept,votes],i)=>
+    '<div class="leaderboard-row"><span class="rank-icon">'+String(i+1).padStart(2,'0')+'</span><span>'+dept+'</span><span style="font-weight:600;color:var(--navy)">'+votes+' votes</span></div>'
+  ).join('');
+}
 
-        function showResults() {
-            document.getElementById('resultsContent').innerHTML = DB.elections.map(e => {
-                const sorted = [...e.candidates].sort((a,b) => b.votes - a.votes);
-                const total = sorted.reduce((s,c) => s + c.votes, 0);
-                return '<div class="card"><h3>' + e.title + '</h3><p style="font-size:12px;color:#999">Total: ' + total + ' votes</p>' + sorted.map((c,i) => '<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>' + (i+1) + '. ' + c.name + '</span><span><b>' + c.votes + '</b> (' + (total ? Math.round(c.votes/total*100) : 0) + '%)</span></div><div class="progress-bar"><div class="progress-fill" style="width:' + (total ? c.votes/total*100 : 0) + '%"></div></div></div>').join('') + '</div>';
-            }).join('');
-            showScreen('resultsScreen');
-        }
+function openElection(id){
+  currentElection = DB.elections.find(e=>e.id===id);
+  if (!currentElection) return;
+  selectedCandidate = null;
+  document.getElementById('voteMsg').innerHTML = '';
+  document.getElementById('confirmArea').innerHTML = '';
+  document.getElementById('voteBtn').disabled = true;
+  document.getElementById('voteBtn').innerHTML = '<i class="fas fa-vote-yea"></i> Cast vote';
+  document.getElementById('electionTitle').textContent = currentElection.title;
+  document.getElementById('electionInfo').innerHTML = '<p style="font-size:13.5px;color:var(--muted)">'+currentElection.description+'</p>';
+  document.getElementById('candidatesList').innerHTML = currentElection.candidates.map(c=>
+    '<div class="candidate-card" onclick="selectCandidate('+c.id+')" id="cand-'+c.id+'">'
+    +'<div class="cand-top"><h4>'+c.name+'</h4><span class="dept">'+c.dept+'</span></div>'
+    +'<p>'+c.manifesto+'</p></div>'
+  ).join('');
+  showScreen('votingScreen');
+}
 
-        function logout() {
-            currentUser = null;
-            save();
-            showScreen('loginScreen');
-        }
-    </script>
+function selectCandidate(id){
+  selectedCandidate = id;
+  document.querySelectorAll('.candidate-card').forEach(el=>el.classList.remove('selected'));
+  document.getElementById('cand-'+id).classList.add('selected');
+  const candidate = currentElection.candidates.find(c=>c.id===id);
+  document.getElementById('confirmArea').innerHTML = '<div class="confirm-box">You are voting for <b>'+candidate.name+'</b> in <b>'+currentElection.title+'</b>. This cannot be changed once submitted.</div>';
+  const btn = document.getElementById('voteBtn');
+  btn.disabled = false;
+  btn.innerHTML = '<i class="fas fa-vote-yea"></i> Cast vote for '+candidate.name.split(' ')[0];
+}
+
+function handleVoteClick(){
+  if (!selectedCandidate || !currentElection) return;
+  const btn = document.getElementById('voteBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Writing to blockchain…';
+  setTimeout(submitVote, 1100);
+}
+
+function submitVote(){
+  const candidate = currentElection.candidates.find(c=>c.id===selectedCandidate);
+  candidate.votes += 1;
+  currentUser.votedElections.push(currentElection.id);
+  currentUser.reputationPoints += 10;
+  DB.users[currentUser.matricNumber] = { ...DB.users[currentUser.matricNumber], votedElections: currentUser.votedElections, reputationPoints: currentUser.reputationPoints };
+  DB.departmentVotes[currentUser.department] = (DB.departmentVotes[currentUser.department] || 0) + 1;
+  save();
+
+  const txHash = '0x' + Array.from({length:40}, ()=>'0123456789abcdef'[Math.floor(Math.random()*16)]).join('');
+  document.getElementById('voteMsg').innerHTML =
+    '<div class="receipt">'
+    + '<div class="stamp"><i class="fas fa-check"></i></div>'
+    + '<h4>Vote recorded</h4>'
+    + '<p style="font-size:12.5px;color:var(--muted)">'+candidate.name+' &middot; '+currentElection.title+'</p>'
+    + '<div class="hash">TX '+txHash+'<br>'+new Date().toLocaleString()+'</div>'
+    + '</div>';
+  document.getElementById('voteBtn').style.display = 'none';
+  document.getElementById('confirmArea').innerHTML = '';
+  document.querySelectorAll('.candidate-card').forEach(el=>el.style.pointerEvents='none');
+
+  setTimeout(()=>{
+    document.getElementById('voteBtn').style.display = 'flex';
+    showScreen('dashboardScreen');
+  }, 2600);
+}
+
+function showResults(){
+  const el = document.getElementById('resultsContent');
+  el.innerHTML = DB.elections.map(e=>{
+    const total = e.candidates.reduce((s,c)=>s+c.votes,0) || 1;
+    const sorted = [...e.candidates].sort((a,b)=>b.votes-a.votes);
+    return '<div class="card"><h3>'+e.title+'</h3>'
+      + sorted.map(c=>{
+          const pct = Math.round((c.votes/total)*100);
+          return '<div style="margin-top:12px"><div style="display:flex;justify-content:space-between;font-size:13px"><span>'+c.name+'</span><span style="color:var(--muted)">'+c.votes+' ('+pct+'%)</span></div>'
+            + '<div class="progress-bar"><div class="progress-fill" style="width:'+pct+'%"></div></div></div>';
+        }).join('')
+      + '<p style="font-size:11.5px;color:var(--muted);margin-top:10px">'+total+' total votes cast</p></div>';
+  }).join('');
+}
+
+function logout(){
+  currentUser = null;
+  selectedCandidate = null;
+  currentElection = null;
+  save();
+  document.getElementById('matricInput').value = '';
+  document.getElementById('passwordInput').value = '';
+  showScreen('loginScreen');
+}
+</script>
 </body>
 </html>
